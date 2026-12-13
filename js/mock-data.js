@@ -18,6 +18,8 @@ const IslamiMockData = {
       name: "Masjid Istiqlal",
       city: "Jakarta Pusat",
       distance: "1.2 km",
+      lat: -6.17017,
+      lng: 106.83139,
       address: "Jl. Taman Wijaya Kusuma, Ps. Baru, Sawah Besar, Jakarta Pusat",
       capacity: "200.000 Jamaah",
       facilities: ["Ramah Difabel", "Klinik 24 Jam", "Perpustakaan Digital", "Taman Edukasi"],
@@ -29,6 +31,8 @@ const IslamiMockData = {
       name: "Masjid Sunda Kelapa",
       city: "Menteng, Jakarta Pusat",
       distance: "3.5 km",
+      lat: -6.20073,
+      lng: 106.83109,
       address: "Jl. Taman Sunda Kelapa No.16, Menteng, Jakarta Pusat",
       capacity: "4.500 Jamaah",
       facilities: ["Aula Pernikahan", "Sentra Kuliner Halal", "Layanan Ambulan", "Pojok Literasi"],
@@ -40,6 +44,8 @@ const IslamiMockData = {
       name: "Masjid Agung Al-Azhar",
       city: "Kebayoran Baru, Jakarta Selatan",
       distance: "6.8 km",
+      lat: -6.23532,
+      lng: 106.79882,
       address: "Jl. Sisingamangaraja No.1, Selong, Kebayoran Baru, Jakarta Selatan",
       capacity: "10.000 Jamaah",
       facilities: ["Pusat ZISWAF", "Konseling Keluarga", "Area Parkir Luas", "Kantin Sehat"],
@@ -51,11 +57,52 @@ const IslamiMockData = {
       name: "Masjid Kubah Emas (Dian Al-Mahri)",
       city: "Depok, Jawa Barat",
       distance: "18.4 km",
+      lat: -6.38451,
+      lng: 106.77313,
       address: "Jl. Meruyung Raya, Meruyung, Limo, Kota Depok",
       capacity: "20.000 Jamaah",
       facilities: ["Taman Wisata Religi", "Kubah Emas Murni", "Area Istirahat Musafir"],
       activities: "Kajian Fiqih Kontemporer, Pengajian Akbar Bulanan",
       phone: "+62 21 77889900"
+    },
+    {
+      id: "m-5",
+      name: "Masjid Raya Bandung",
+      city: "Bandung, Jawa Barat",
+      distance: "145 km",
+      lat: -6.92184,
+      lng: 107.60619,
+      address: "Jl. Dalem Kaum No.14, Balonggede, Regol, Kota Bandung",
+      capacity: "12.000 Jamaah",
+      facilities: ["Alun-Alun Ramah Keluarga", "Akses Difabel", "Menara Pandang"],
+      activities: "Kajian Rutin Ba'da Maghrib, Majelis Taklim Ibu-Ibu",
+      phone: "+62 22 4200123"
+    },
+    {
+      id: "m-6",
+      name: "Masjid Gedhe Kauman",
+      city: "Yogyakarta, DIY",
+      distance: "530 km",
+      lat: -7.80379,
+      lng: 110.36221,
+      address: "Jl. Kauman, Ngupasan, Gondomanan, Kota Yogyakarta",
+      capacity: "5.000 Jamaah",
+      facilities: ["Arsitektur Jawa Klasik", "Serambi Kajian", "Air Minum Gratis Jamaah"],
+      activities: "Pengajian Ahad Pagi, Tadarus & Syiar Budaya Nusantara",
+      phone: "+62 274 373215"
+    },
+    {
+      id: "m-7",
+      name: "Masjid Nasional Al-Akbar",
+      city: "Surabaya, Jawa Timur",
+      distance: "780 km",
+      lat: -7.33642,
+      lng: 112.71522,
+      address: "Jl. Masjid Agung Timur No.1, Pagesangan, Jambangan, Surabaya",
+      capacity: "59.000 Jamaah",
+      facilities: ["Klinik Kesehatan", "Parkir Basement Luas", "Ramah Lansia & Difabel"],
+      activities: "Kajian Tafsir Jalalain, Subuh Berjamaah & Sholawat Rutin",
+      phone: "+62 31 8289755"
     }
   ],
 
@@ -350,6 +397,220 @@ const IslamiMockData = {
         id: "Wahai Tuhanku, ampunilah aku dan kedua orang tuaku, dan sayangilah mereka sebagaimana mereka merawatku di waktu kecil.",
         en: "My Lord, forgive me and my parents and have mercy upon them as they brought me up [when I was] small.",
         ms: "Wahai Tuhanku! Ampunkanlah bagiku dan kedua ibu bapaku, dan kasihanilah mereka sebagaimana mereka telah memeliharaku semasa kecil."
+      }
+    }
+  ],
+
+  // ----------------------------------------------------------------------------
+  // 4B. KATALOG KUMPULAN DOA HARIAN LENGKAP (TERPISAH DARI TRACKER AMALAN)
+  // ----------------------------------------------------------------------------
+  dailyDuasCatalog: [
+    {
+      id: "doa-1",
+      category: "bangun-tidur",
+      categoryLabel: { id: "Bangun & Tidur", en: "Waking & Sleeping", ms: "Bangun & Tidur" },
+      title: { id: "Doa Bangun Tidur", en: "Supplication Upon Waking Up", ms: "Doa Bangun Tidur" },
+      arabic: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
+      latin: "Alhamdu lillaahil-ladzii ahyaanaa ba'da maa amaatanaa wa ilaihin-nusyuur.",
+      translation: {
+        id: "Segala puji bagi Allah yang telah menghidupkan kami kembali setelah mematikan kami, dan hanya kepada-Nya kami akan kembali.",
+        en: "All praise is due to Allah who gave us life after causing us to die, and to Him is the resurrection.",
+        ms: "Segala puji bagi Allah yang telah menghidupkan kami selepas mematikan kami, dan kepada-Nya kami dikembalikan."
+      }
+    },
+    {
+      id: "doa-2",
+      category: "bangun-tidur",
+      categoryLabel: { id: "Bangun & Tidur", en: "Waking & Sleeping", ms: "Bangun & Tidur" },
+      title: { id: "Doa Sebelum Tidur", en: "Supplication Before Sleeping", ms: "Doa Sebelum Tidur" },
+      arabic: "بِاسْمِكَ اللَّهُمَّ أَحْيَا وَبِاسْمِكَ أَمُوتُ",
+      latin: "Bismika Allaahumma ahyaa wa bismika amuut.",
+      translation: {
+        id: "Dengan menyebut nama-Mu ya Allah, aku hidup dan dengan nama-Mu aku mati.",
+        en: "In Your name, O Allah, I live and in Your name I die.",
+        ms: "Dengan nama-Mu ya Allah, aku hidup dan dengan nama-Mu aku mati."
+      }
+    },
+    {
+      id: "doa-3",
+      category: "bangun-tidur",
+      categoryLabel: { id: "Bangun & Tidur", en: "Waking & Sleeping", ms: "Bangun & Tidur" },
+      title: { id: "Doa Mimpi Buruk / Ketenangan Hati", en: "Prayer When Troubled in Sleep", ms: "Doa Terjaga / Mimpi Buruk" },
+      arabic: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ غَضَبِهِ وَعِقَابِهِ وَشَرِّ عِبَادِهِ وَمِنْ هَمَزَاتِ الشَّيَاطِينِ وَأَنْ يَحْضُرُونِ",
+      latin: "A'uudzu bikalimaatillaahit-taammaati min ghodhobihii wa 'iqoobihii wa syarri 'ibaadihii wa min hamazaatisy-syayaathiini wa ay-yahdhuruun.",
+      translation: {
+        id: "Aku berlindung dengan kalimat-kalimat Allah yang sempurna dari murka-Nya, siksa-Nya, kejahatan hamba-hamba-Nya, dan dari godaan setan serta kehadirannya.",
+        en: "I seek refuge in the perfect words of Allah from His anger, punishment, the evil of His servants, and the whispers of devils.",
+        ms: "Aku berlindung dengan kalimah Allah yang sempurna daripada murka-Nya, azab-Nya dan bisikan syaitan."
+      }
+    },
+    {
+      id: "doa-4",
+      category: "makan-minum",
+      categoryLabel: { id: "Makan & Minum", en: "Eating & Drinking", ms: "Makan & Minum" },
+      title: { id: "Doa Sebelum Makan", en: "Supplication Before Eating", ms: "Doa Sebelum Makan" },
+      arabic: "اللَّهُمَّ بَارِكْ لَنَا فِيمَا رَزَقْتَنَا وَقِنَا عَذَابَ النَّارِ، بِسْمِ اللَّهِ",
+      latin: "Allaahumma baarik lanaa fiimaa rozaqtanaa wa qinaa 'adzaaban-naar. Bismillaah.",
+      translation: {
+        id: "Ya Allah, berkahilah kami pada rezeki yang telah Engkau karuniakan kepada kami dan lindungilah kami dari siksa api neraka. Dengan nama Allah.",
+        en: "O Allah, bless us in what You have provided us and protect us from the punishment of the Fire. In the name of Allah.",
+        ms: "Ya Allah, berkatilah kami dalam rezeki yang Engkau kurniakan kepada kami dan peliharalah kami daripada azab neraka."
+      }
+    },
+    {
+      id: "doa-5",
+      category: "makan-minum",
+      categoryLabel: { id: "Makan & Minum", en: "Eating & Drinking", ms: "Makan & Minum" },
+      title: { id: "Doa Sesudah Makan", en: "Supplication After Eating", ms: "Doa Selepas Makan" },
+      arabic: "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مِنَ الْمُسْلِمِينَ",
+      latin: "Alhamdu lillaahil-ladzii ath'amanaa wa saqoonaa wa ja'alanaa minal-muslimiin.",
+      translation: {
+        id: "Segala puji bagi Allah yang telah memberi kami makan dan minum serta menjadikan kami termasuk golongan orang-orang muslim.",
+        en: "All praise is due to Allah who has fed us, given us drink, and made us Muslims.",
+        ms: "Segala puji bagi Allah yang telah memberi kami makan dan minum serta menjadikan kami dalam kalangan orang Islam."
+      }
+    },
+    {
+      id: "doa-6",
+      category: "makan-minum",
+      categoryLabel: { id: "Makan & Minum", en: "Eating & Drinking", ms: "Makan & Minum" },
+      title: { id: "Doa Ketika Lupa Membaca Basmalah", en: "Prayer When Forgetting Bismillah", ms: "Doa Apabila Terlupa Bismillah" },
+      arabic: "بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ",
+      latin: "Bismillaahi awwalahuu wa aakhirohuu.",
+      translation: {
+        id: "Dengan menyebut nama Allah pada awal dan akhirnya.",
+        en: "In the name of Allah at the beginning and at the end.",
+        ms: "Dengan nama Allah pada awalnya dan pada akhirnya."
+      }
+    },
+    {
+      id: "doa-7",
+      category: "rumah-masjid",
+      categoryLabel: { id: "Rumah & Masjid", en: "Home & Mosque", ms: "Rumah & Masjid" },
+      title: { id: "Doa Keluar Rumah", en: "Supplication Leaving Home", ms: "Doa Keluar Rumah" },
+      arabic: "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+      latin: "Bismillaahi tawakkaltu 'alallaah, laa haula wa laa quwwata illaa billaah.",
+      translation: {
+        id: "Dengan nama Allah, aku bertawakal kepada Allah; tiada daya dan tiada upaya melainkan dengan pertolongan Allah.",
+        en: "In the name of Allah, I place my trust in Allah; there is no might nor power except with Allah.",
+        ms: "Dengan nama Allah, aku bertawakal kepada Allah; tiada daya dan kekuatan melainkan dengan Allah."
+      }
+    },
+    {
+      id: "doa-8",
+      category: "rumah-masjid",
+      categoryLabel: { id: "Rumah & Masjid", en: "Home & Mosque", ms: "Rumah & Masjid" },
+      title: { id: "Doa Masuk Rumah", en: "Supplication Entering Home", ms: "Doa Masuk Rumah" },
+      arabic: "بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى رَبِّنَا تَوَكَّلْنَا",
+      latin: "Bismillaahi walajnaa, wa bismillaahi khorojnaa, wa 'alaa robbinaa tawakkalnaa.",
+      translation: {
+        id: "Dengan nama Allah kami masuk, dengan nama Allah kami keluar, dan kepada Tuhan kamilah kami bertawakal.",
+        en: "In the name of Allah we enter, in the name of Allah we leave, and upon our Lord we depend.",
+        ms: "Dengan nama Allah kami masuk, dengan nama Allah kami keluar, dan kepada Tuhan kami bertawakal."
+      }
+    },
+    {
+      id: "doa-9",
+      category: "rumah-masjid",
+      categoryLabel: { id: "Rumah & Masjid", en: "Home & Mosque", ms: "Rumah & Masjid" },
+      title: { id: "Doa Masuk Masjid", en: "Supplication Entering the Mosque", ms: "Doa Masuk Masjid" },
+      arabic: "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
+      latin: "Allaahummaf-tah lii abwaaba rohmatik.",
+      translation: {
+        id: "Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu.",
+        en: "O Allah, open for me the gates of Your mercy.",
+        ms: "Ya Allah, bukakanlah bagiku pintu-pintu rahmat-Mu."
+      }
+    },
+    {
+      id: "doa-10",
+      category: "rumah-masjid",
+      categoryLabel: { id: "Rumah & Masjid", en: "Home & Mosque", ms: "Rumah & Masjid" },
+      title: { id: "Doa Keluar Masjid", en: "Supplication Leaving the Mosque", ms: "Doa Keluar Masjid" },
+      arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",
+      latin: "Allaahumma innii as-aluka min fadhlik.",
+      translation: {
+        id: "Ya Allah, sesungguhnya aku memohon kepada-Mu sebagian dari karunia-Mu.",
+        en: "O Allah, indeed I ask You of Your bounty.",
+        ms: "Ya Allah, sesungguhnya aku memohon kepada-Mu sebahagian daripada kurniaan-Mu."
+      }
+    },
+    {
+      id: "doa-11",
+      category: "perjalanan",
+      categoryLabel: { id: "Perjalanan", en: "Travel & Journey", ms: "Perjalanan" },
+      title: { id: "Doa Naik Kendaraan & Safar", en: "Supplication Upon Boarding & Traveling", ms: "Doa Menaiki Kenderaan" },
+      arabic: "سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ",
+      latin: "Subhaanal-ladzii sakhkhoro lanaa haadzaa wa maa kunnaa lahuu muqriniin, wa innaa ilaa robbinaa lamunqolibuun.",
+      translation: {
+        id: "Mahasuci Allah yang telah menundukkan kendaraan ini bagi kami, padahal kami sebelumnya tidak mampu menguasainya, dan sesungguhnya kami akan kembali kepada Tuhan kami.",
+        en: "Glory to Him who has subjected this to us, and we could never have it by our efforts. And verily, to Our Lord we shall return.",
+        ms: "Maha Suci Allah yang telah menundukkan kenderaan ini untuk kami sedangkan kami tidak berdaya menguasainya, dan kepada Tuhan kami kembali."
+      }
+    },
+    {
+      id: "doa-12",
+      category: "perjalanan",
+      categoryLabel: { id: "Perjalanan", en: "Travel & Journey", ms: "Perjalanan" },
+      title: { id: "Doa Memasuki Kota / Tempat Baru", en: "Prayer Entering a Town or Place", ms: "Doa Memasuki Tempat Baru" },
+      arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا وَخَيْرَ أَهْلِهَا، وَأَعُوذُ بِكَ مِنْ شَرِّهَا وَشَرِّ أَهْلِهَا",
+      latin: "Allaahumma innii as-aluka khoirohaa wa khoiro ahlihaa, wa a'uudzu bika min syarrihaa wa syarri ahlihaa.",
+      translation: {
+        id: "Ya Allah, aku memohon kepada-Mu kebaikan tempat ini dan kebaikan penduduknya, serta aku berlindung kepada-Mu dari keburukan tempat ini dan penduduknya.",
+        en: "O Allah, I ask You for the goodness of this town and its inhabitants, and seek refuge from its evil and that of its inhabitants.",
+        ms: "Ya Allah, aku memohon kebaikan tempat ini dan penduduknya, dan aku berlindung daripada keburukannya."
+      }
+    },
+    {
+      id: "doa-13",
+      category: "kebaikan",
+      categoryLabel: { id: "Kebaikan Dunia Akhirat", en: "Blessings & Guidance", ms: "Kebaikan Dunia Akhirat" },
+      title: { id: "Doa Sapu Jagad (Kebaikan Dunia & Akhirat)", en: "Prayer for Good in This World & Hereafter", ms: "Doa Kebaikan Dunia & Akhirat" },
+      arabic: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+      latin: "Robbanaa aatinaa fid-dun-yaa hasanatan wa fil-aakhiroti hasanatan wa qinaa 'adzaaban-naar.",
+      translation: {
+        id: "Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari azab neraka.",
+        en: "Our Lord, give us in this world that which is good and in the Hereafter that which is good and protect us from the punishment of the Fire.",
+        ms: "Wahai Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan peliharalah kami daripada azab neraka."
+      }
+    },
+    {
+      id: "doa-14",
+      category: "kebaikan",
+      categoryLabel: { id: "Kebaikan Dunia Akhirat", en: "Blessings & Guidance", ms: "Kebaikan Dunia Akhirat" },
+      title: { id: "Doa Untuk Kedua Orang Tua", en: "Supplication for Parents", ms: "Doa Untuk Kedua Ibu Bapa" },
+      arabic: "رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",
+      latin: "Robbigh-fir lii wa liwaalidayya warhamhumaa kamaa robbayaanii shoghiiroo.",
+      translation: {
+        id: "Ya Tuhanku, ampunilah aku dan kedua orang tuaku, serta kasihilah mereka berdua sebagaimana mereka berdua telah mendidikku sewaktu kecil.",
+        en: "My Lord, forgive me and my parents, and have mercy upon them as they brought me up when I was small.",
+        ms: "Wahai Tuhanku, ampunilah aku dan kedua ibu bapaku, dan kasihanilah mereka sebagaimana mereka menjagaku sewaktu kecil."
+      }
+    },
+    {
+      id: "doa-15",
+      category: "kebaikan",
+      categoryLabel: { id: "Kebaikan Dunia Akhirat", en: "Blessings & Guidance", ms: "Kebaikan Dunia Akhirat" },
+      title: { id: "Doa Memohon Ilmu Bermanfaat & Rezeki Halal", en: "Prayer for Beneficial Knowledge & Pure Provision", ms: "Doa Ilmu Bermanfaat & Rezeki Halal" },
+      arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
+      latin: "Allaahumma innii as-aluka 'ilman naafi'an, wa rizqon thoyyiban, wa 'amalan mutaqobbalan.",
+      translation: {
+        id: "Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang baik lagi halal, serta amal ibadah yang diterima.",
+        en: "O Allah, indeed I ask You for beneficial knowledge, good and pure provision, and deeds that are accepted.",
+        ms: "Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang baik dan amalan yang diterima."
+      }
+    },
+    {
+      id: "doa-16",
+      category: "kebaikan",
+      categoryLabel: { id: "Kebaikan Dunia Akhirat", en: "Blessings & Guidance", ms: "Kebaikan Dunia Akhirat" },
+      title: { id: "Doa Kelapangan Hati & Kemudahan Urusan", en: "Prayer for Peace of Mind & Ease", ms: "Doa Lapang Dada & Mudah Urusan" },
+      arabic: "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي يَفْقَهُوا قَوْلِي",
+      latin: "Robbisy-roh lii shodrii wa yassir lii amrii wahlul 'uqdatam-mil-lisaanii yafqohuu qoulii.",
+      translation: {
+        id: "Ya Tuhanku, lapangkanlah dadaku, mudahkanlah untukku urusanku, dan lepaskanlah kekakuan dari lidahku agar mereka mengerti perkataanku.",
+        en: "My Lord, expand for me my chest, ease for me my task, and untie the knot from my tongue that they may understand my speech.",
+        ms: "Wahai Tuhanku, lapangkanlah dadaku, permudahkanlah urusanku, dan lancarkanlah lidahku agar mereka memahami ucapanku."
       }
     }
   ],

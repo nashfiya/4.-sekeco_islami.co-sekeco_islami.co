@@ -90,7 +90,7 @@ body {
 }
 
 /* Tipografi Al-Qur'an & Teks Arab */
-.font-arabic {
+.font-arabic:not(.cal-hijri-num) {
   font-family: 'Amiri', 'Scheherazade New', serif;
   direction: rtl;
   line-height: 2.2;
@@ -383,6 +383,10 @@ body {
   padding: 0.45rem 0.85rem;
 }
 
+.floating-bottom-nav.hidden {
+  display: none !important;
+}
+
 .floating-bottom-nav .nav-btn {
   color: #FECACA !important;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -424,7 +428,7 @@ body {
   --reading-font-size: 0.875rem; /* 14px */
 }
 
-.font-arabic, .quran-arabic {
+.font-arabic:not(.cal-hijri-num), .quran-arabic {
   font-size: var(--arabic-font-size) !important;
 }
 

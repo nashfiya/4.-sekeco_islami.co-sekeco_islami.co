@@ -48,91 +48,221 @@ function openMakamDirectory() {
 // LOGIKA WELCOME SCREEN ONBOARDING (ALA IPHONE IOS SETUP) & MULTI-BAHASA REAKTIF
 // ==============================================================================
 
+// ==============================================================================
+// LOGIKA WELCOME SCREEN ONBOARDING & MULTI-BAHASA REAKTIF
+// ==============================================================================
+
 let selectedTempLang = 'id';
 let greetingInterval = null;
 
+function safeGetStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch (e) {
+    return null;
+  }
+}
+
+function safeSetStorage(key, val) {
+  try {
+    localStorage.setItem(key, val);
+  } catch (e) {}
+}
+
+function startGreetingAnimation() {
+  const greetings = [
+    { text: "Selamat Datang", sub: "Media Islam Ramah yang Mencerahkan" },
+    { text: "Ahlan Wa Sahlan", sub: "أهلاً وسهلاً بكم في إسلامي" },
+    { text: "Welcome", sub: "Enlightening and Friendly Islamic Media" },
+    { text: "Salam Sejahtera", sub: "Kesejukan literasi keislaman Nusantara" }
+  ];
+  let idx = 0;
+  const greetingEl = document.getElementById('onboardingGreeting');
+  const subtitleEl = document.getElementById('onboardingSub');
+
+  if (greetingInterval) clearInterval(greetingInterval);
+  greetingInterval = setInterval(() => {
+    if (!greetingEl || !subtitleEl) return;
+    idx = (idx + 1) % greetings.length;
+    greetingEl.classList.add('opacity-0', 'translate-y-2');
+    setTimeout(() => {
+      greetingEl.textContent = greetings[idx].text;
+      subtitleEl.textContent = greetings[idx].sub;
+      greetingEl.classList.remove('opacity-0', 'translate-y-2');
+    }, 250);
+  }, 2800);
+}
+
+function safeGetSession(key) {
+  try {
+    return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(key) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function safeSetSession(key, val) {
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(key, val);
+  } catch (e) {}
+}
+
+function setBottomNavVisible(visible) {
+  const nav = document.getElementById('mobileNavBar');
+  const header = document.getElementById('appHeader');
+  const main = document.getElementById('appMain');
+  if (nav) {
+    if (visible) {
+      nav.classList.remove('hidden');
+      nav.style.display = 'flex';
+    } else {
+      nav.classList.add('hidden');
+      nav.style.display = 'none';
+    }
+  }
+  if (header) {
+    if (visible) {
+      header.classList.remove('hidden');
+      header.style.display = 'flex';
+    } else {
+      header.classList.add('hidden');
+      header.style.display = 'none';
+    }
+  }
+  if (main) {
+    if (visible) {
+      main.classList.remove('hidden');
+      main.style.display = 'block';
+    } else {
+      main.classList.add('hidden');
+      main.style.display = 'none';
+    }
+  }
+}
+
 function initWelcomeScreen() {
-  const hasOnboarded = localStorage.getItem('islami_onboarded_completed');
-  const preferredLang = localStorage.getItem('islami_preferred_lang') || 'id';
+  const hasEnteredSession = safeGetSession('islami_session_entered') === 'true';
+  const preferredLang = safeGetStorage('islami_preferred_lang') || 'id';
 
   // Set current lang
   AppState.currentLang = preferredLang;
+  selectedTempLang = preferredLang;
   applyLanguage(preferredLang);
 
-  if (!hasOnboarded) {
-    openWelcomeScreen();
+  const onboardingEl = document.getElementById('onboardingScreen');
+  if (hasEnteredSession) {
+    if (onboardingEl) {
+      onboardingEl.style.display = 'none';
+      onboardingEl.classList.add('hidden', 'opacity-0', 'pointer-events-none');
+    }
+    setBottomNavVisible(true);
+  } else {
+    if (onboardingEl) {
+      onboardingEl.style.display = 'flex';
+      onboardingEl.classList.remove('hidden', 'opacity-0', 'scale-95', 'pointer-events-none');
+    }
+    setBottomNavVisible(false);
+    selectLanguageFromOnboarding(preferredLang, false);
+    startGreetingAnimation();
   }
 }
 
 function openWelcomeScreen() {
-  const modal = document.getElementById('welcomeOnboardingModal');
-  if (!modal) return;
-  modal.classList.remove('hidden');
-  selectOnboardingLang(AppState.currentLang || 'id');
+  openOnboardingScreen();
+}
 
-  // Animasi sapaan bergantian ala iOS
-  const greetings = [
-    "Assalamu'alaikum",
-    "Selamat Datang",
-    "Welcome to Islami.co",
-    "Ahlan wa Sahlan"
-  ];
-  let gIdx = 0;
-  const greetingEl = document.getElementById('onboardingGreeting');
-  if (greetingInterval) clearInterval(greetingInterval);
-  greetingInterval = setInterval(() => {
-    gIdx = (gIdx + 1) % greetings.length;
-    if (greetingEl) {
-      greetingEl.style.opacity = '0';
-      setTimeout(() => {
-        greetingEl.textContent = greetings[gIdx];
-        greetingEl.style.opacity = '1';
-      }, 200);
-    }
-  }, 2400);
-
+function openOnboardingScreen() {
+  const onboardingEl = document.getElementById('onboardingScreen');
+  if (!onboardingEl) return;
+  setBottomNavVisible(false);
+  onboardingEl.style.display = 'flex';
+  onboardingEl.classList.remove('hidden', 'opacity-0', 'scale-95', 'pointer-events-none');
+  selectLanguageFromOnboarding(AppState.currentLang || 'id', false);
+  startGreetingAnimation();
   if (window.lucide) lucide.createIcons();
 }
 
 function closeWelcomeScreen() {
-  const modal = document.getElementById('welcomeOnboardingModal');
-  if (modal) modal.classList.add('hidden');
+  const onboardingEl = document.getElementById('onboardingScreen');
+  if (onboardingEl) {
+    onboardingEl.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+    setTimeout(() => {
+      onboardingEl.style.display = 'none';
+      onboardingEl.classList.add('hidden');
+    }, 300);
+  }
   if (greetingInterval) clearInterval(greetingInterval);
+  setBottomNavVisible(true);
 }
 
 function selectOnboardingLang(lang) {
+  selectLanguageFromOnboarding(lang, false);
+}
+
+function selectLanguageFromOnboarding(lang, autoDismiss = false) {
+  if (!['id', 'en', 'ms'].includes(lang)) lang = 'id';
   selectedTempLang = lang;
+  AppState.currentLang = lang;
+
+  // Update Visual Cards
   ['id', 'en', 'ms'].forEach(l => {
-    const card = document.getElementById('card-lang-' + l);
-    const check = document.getElementById('check-lang-' + l);
-    if (card && check) {
+    const card = document.getElementById('onboarding-card-' + l) || document.getElementById('card-lang-' + l);
+    const check = document.getElementById('onboarding-check-' + l) || document.getElementById('check-lang-' + l);
+    if (card) {
       if (l === lang) {
-        card.classList.add('border-2', 'border-[#8B1E1E]', 'bg-red-50/60', 'dark:bg-red-950/30');
-        card.classList.remove('border', 'border-stone-200', 'dark:border-stone-800', 'bg-white', 'dark:bg-stone-900/60');
-        check.classList.remove('hidden');
-        check.classList.add('flex');
+        card.className = "w-full p-3 rounded-2xl bg-white dark:bg-stone-900 border-2 border-[#801818] text-left transition flex items-center justify-between cursor-pointer shadow-xs select-none";
       } else {
-        card.classList.remove('border-2', 'border-[#8B1E1E]', 'bg-red-50/60', 'dark:bg-red-950/30');
-        card.classList.add('border', 'border-stone-200', 'dark:border-stone-800', 'bg-white', 'dark:bg-stone-900/60');
-        check.classList.add('hidden');
-        check.classList.remove('flex');
+        card.className = "w-full p-3 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-[#801818] text-left transition flex items-center justify-between cursor-pointer shadow-xs select-none";
+      }
+    }
+    if (check) {
+      if (l === lang) {
+        check.className = "w-5 h-5 rounded-full bg-[#801818] text-white flex items-center justify-center text-xs shrink-0";
+      } else {
+        check.className = "w-5 h-5 rounded-full border border-stone-300 dark:border-stone-700 hidden items-center justify-center text-xs bg-[#801818] text-white shrink-0";
       }
     }
   });
 
-  const btnText = document.querySelector('#btnContinueOnboarding span');
-  if (btnText) {
-    if (lang === 'en') btnText.textContent = "Continue";
-    else if (lang === 'ms') btnText.textContent = "Seterusnya";
-    else btnText.textContent = "Lanjutkan";
+  // Update Enter Button Label
+  const btnLabel = document.getElementById('btnOnboardingEnterText');
+  if (btnLabel) {
+    if (lang === 'en') btnLabel.textContent = "Enter Application";
+    else if (lang === 'ms') btnLabel.textContent = "Masuk ke Aplikasi";
+    else btnLabel.textContent = "Masuk ke Aplikasi";
+  }
+
+  // Pre-apply language
+  applyLanguage(lang);
+
+  if (autoDismiss) {
+    confirmAndEnterApp();
   }
 }
 
 function confirmWelcomeScreen() {
-  localStorage.setItem('islami_preferred_lang', selectedTempLang);
-  localStorage.setItem('islami_onboarded_completed', 'true');
-  switchLanguage(selectedTempLang);
-  closeWelcomeScreen();
+  confirmAndEnterApp();
+}
+
+function confirmAndEnterApp() {
+  safeSetStorage('islami_preferred_lang', selectedTempLang);
+  safeSetStorage('islami_onboarded_completed', 'true');
+  safeSetSession('islami_session_entered', 'true');
+  AppState.currentLang = selectedTempLang;
+
+  const onboardingEl = document.getElementById('onboardingScreen');
+  if (onboardingEl) {
+    onboardingEl.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+    setTimeout(() => {
+      onboardingEl.style.display = 'none';
+      onboardingEl.classList.add('hidden');
+    }, 300);
+  }
+
+  if (greetingInterval) clearInterval(greetingInterval);
+
+  setBottomNavVisible(true);
+  applyLanguage(selectedTempLang);
   showToast(selectedTempLang === 'en' ? "Welcome to Islami.co!" : (selectedTempLang === 'ms' ? "Selamat datang ke Islami.co!" : "Selamat datang di Islami.co!"));
 }
 
@@ -295,41 +425,186 @@ function applyLanguage(lang) {
 }
 
   // ==============================================================================
-  // MODAL DIREKTORI MASJID & MAKAM ULAMA INTERAKTIF
+  // MODAL DIREKTORI MASJID & MAKAM ULAMA INTERAKTIF (DENGAN GPS & GOOGLE MAPS)
   // ==============================================================================
+  let masjidUserCoords = null;
+  let masjidFilterKeyword = '';
+
+  function haversineDistanceKm(lat1, lon1, lat2, lon2) {
+    const toRad = d => (d * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function renderMasjidDirectory() {
+    const container = document.getElementById('masjidListContainer');
+    if (!container || !window.IslamiMockData) return;
+
+    const rawList = window.IslamiMockData.masjidDirectory || [];
+    const q = (masjidFilterKeyword || '').trim().toLowerCase();
+
+    let enriched = rawList.map(m => {
+      let computedKm = null;
+      let displayDist = m.distance;
+      if (masjidUserCoords && typeof m.lat === 'number' && typeof m.lng === 'number') {
+        computedKm = haversineDistanceKm(masjidUserCoords.lat, masjidUserCoords.lng, m.lat, m.lng);
+        displayDist = computedKm < 1
+          ? `${Math.round(computedKm * 1000)} m`
+          : `${computedKm.toFixed(1)} km`;
+      }
+      return { ...m, computedKm, displayDist };
+    });
+
+    if (masjidUserCoords) {
+      enriched.sort((a, b) => (a.computedKm ?? 99999) - (b.computedKm ?? 99999));
+    }
+
+    if (q) {
+      enriched = enriched.filter(m =>
+        m.name.toLowerCase().includes(q) ||
+        m.city.toLowerCase().includes(q) ||
+        m.address.toLowerCase().includes(q)
+      );
+    }
+
+    if (enriched.length === 0) {
+      const mapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Masjid ' + masjidFilterKeyword)}`;
+      container.innerHTML = `
+        <div class="p-6 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center space-y-3">
+          <i data-lucide="map-pin" class="w-8 h-8 text-[#801818] dark:text-amber-400 mx-auto"></i>
+          <div>
+            <p class="text-xs font-bold text-stone-800 dark:text-stone-200">Masjid di "${masjidFilterKeyword}" belum ada di daftar lokal</p>
+            <p class="text-[10.5px] text-stone-500 mt-1">Cari langsung lokasi masjid terdekat di wilayah tersebut melalui Google Maps.</p>
+          </div>
+          <a href="${mapsSearchUrl}" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#801818] hover:bg-[#6A1212] text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>Cari Masjid "${masjidFilterKeyword}" di Google Maps</span>
+          </a>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+      return;
+    }
+
+    container.innerHTML = enriched.map(m => {
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.name + ', ' + m.address)}`;
+      return `
+      <div class="card-islami p-3.5 bg-white dark:bg-stone-900 border border-stone-200/70 dark:border-stone-800 space-y-2 hover:border-[#8B1E1E] transition">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[9.5px] font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full inline-block mb-1">
+              📍 ${m.city} • ${m.displayDist}
+            </span>
+            <h4 class="font-extrabold text-xs text-stone-900 dark:text-white leading-tight">${m.name}</h4>
+            <p class="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-2">${m.address}</p>
+          </div>
+          <span class="text-[9px] font-semibold text-stone-500 bg-stone-100 dark:bg-stone-800 px-2 py-1 rounded-lg shrink-0">
+            ${m.capacity}
+          </span>
+        </div>
+        <div class="flex flex-wrap gap-1 pt-1">
+          ${m.facilities.map(f => `<span class="text-[8.5px] bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 px-2 py-0.5 rounded-full">✓ ${f}</span>`).join('')}
+        </div>
+        <div class="pt-2 border-t border-stone-100 dark:border-stone-800 space-y-2">
+          <p class="text-[9.5px] text-stone-500 italic line-clamp-1">${m.activities}</p>
+          <div class="flex items-center justify-end gap-1.5 flex-wrap">
+            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer"
+              class="px-2.5 py-1 rounded-full bg-[#FDF4E7] dark:bg-stone-800 hover:bg-amber-100 dark:hover:bg-stone-700 text-[#801818] dark:text-amber-300 border border-[#801818]/25 dark:border-amber-700/40 text-[9.5px] font-bold flex items-center gap-1 shadow-2xs transition">
+              <i data-lucide="map-pin" class="w-3 h-3"></i> Buka di Google Maps
+            </a>
+            <a href="tel:${m.phone}" class="px-2.5 py-1 rounded-full bg-[#8B1E1E] hover:bg-[#991B1B] text-white text-[9.5px] font-bold flex items-center gap-1 shadow-xs transition">
+              <i data-lucide="phone" class="w-3 h-3"></i> Kontak
+            </a>
+          </div>
+        </div>
+      </div>
+    `;
+    }).join('');
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function detectNearestMasjid() {
+    const statusEl = document.getElementById('masjidGpsStatus');
+    const globalMapsEl = document.getElementById('masjidMapsGlobalLink');
+    const btn = document.getElementById('btnDetectMasjidGps');
+
+    if (!navigator.geolocation) {
+      showToast("Browser tidak mendukung deteksi lokasi GPS. Gunakan pencarian manual.");
+      if (statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = "GPS tidak tersedia pada perangkat ini. Ketik nama kota di kolom pencarian.";
+      }
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.classList.add('opacity-75');
+    }
+    if (statusEl) {
+      statusEl.classList.remove('hidden');
+      statusEl.innerHTML = '<i data-lucide="loader" class="w-3 h-3 animate-spin"></i> <span>Mendeteksi koordinat lokasi Anda...</span>';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        masjidUserCoords = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude
+        };
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-75');
+        }
+        if (globalMapsEl) {
+          globalMapsEl.href = `https://www.google.com/maps/search/masjid+terdekat/@${masjidUserCoords.lat},${masjidUserCoords.lng},15z`;
+        }
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3 h-3 text-[#801818] dark:text-amber-400"></i> <span>Lokasi aktif (${masjidUserCoords.lat.toFixed(4)}, ${masjidUserCoords.lng.toFixed(4)}) • Diurutkan dari terdekat</span>`;
+        }
+        renderMasjidDirectory();
+        showToast("Lokasi terdeteksi! Masjid diurutkan dari yang terdekat.");
+      },
+      () => {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-75');
+        }
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = "Izin lokasi ditolak / gagal. Silakan ketik kota Anda atau klik Maps Terdekat.";
+        }
+        showToast("Gagal mendeteksi lokasi GPS. Gunakan pencarian kota atau Google Maps.");
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
+
+  function filterMasjidDirectory(keyword) {
+    masjidFilterKeyword = keyword || '';
+    const globalMapsEl = document.getElementById('masjidMapsGlobalLink');
+    if (globalMapsEl && masjidFilterKeyword.trim()) {
+      globalMapsEl.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Masjid terdekat di ' + masjidFilterKeyword.trim())}`;
+    } else if (globalMapsEl && !masjidUserCoords) {
+      globalMapsEl.href = 'https://www.google.com/maps/search/?api=1&query=Masjid+terdekat';
+    }
+    renderMasjidDirectory();
+  }
 
   function openMasjidDirectory() {
     const modal = document.getElementById('modalMasjidDirectory');
-    const container = document.getElementById('masjidListContainer');
-    if (!modal || !container || !window.IslamiMockData) return;
-
-    const list = window.IslamiMockData.masjidDirectory || [];
-    container.innerHTML = list.map(m => `
-    <div class="card-islami p-3.5 bg-white dark:bg-stone-900 border border-stone-200/70 dark:border-stone-800 space-y-2 hover:border-[#8B1E1E] transition">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="text-[9.5px] font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full inline-block mb-1">
-            📍 ${m.city} • ${m.distance}
-          </span>
-          <h4 class="font-extrabold text-xs text-stone-900 dark:text-white leading-tight">${m.name}</h4>
-          <p class="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-1">${m.address}</p>
-        </div>
-        <span class="text-[9px] font-semibold text-stone-500 bg-stone-100 dark:bg-stone-800 px-2 py-1 rounded-lg shrink-0">
-          ${m.capacity}
-        </span>
-      </div>
-      <div class="flex flex-wrap gap-1 pt-1">
-        ${m.facilities.map(f => `<span class="text-[8.5px] bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 px-2 py-0.5 rounded-full">✓ ${f}</span>`).join('')}
-      </div>
-      <div class="pt-2 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between text-xs">
-        <span class="text-[9.5px] text-stone-500 italic">${m.activities}</span>
-        <a href="tel:${m.phone}" class="px-2.5 py-1 rounded-full bg-[#8B1E1E] hover:bg-[#991B1B] text-white text-[9.5px] font-bold flex items-center gap-1 shadow-xs">
-          <i data-lucide="phone" class="w-3 h-3"></i> Kontak
-        </a>
-      </div>
-    </div>
-  `).join('');
-
+    if (!modal) return;
+    renderMasjidDirectory();
     modal.classList.remove('hidden');
     if (window.lucide) lucide.createIcons();
   }
@@ -390,24 +665,7 @@ function applyLanguage(lang) {
     // 3. Load bookmarks
     AppState.bookmarks = JSON.parse(localStorage.getItem('islami_bookmarks') || '[]');
 
-    // 4. Cek preferensi bahasa & status onboarding
-    const savedLang = localStorage.getItem('islami_preferred_lang');
-    const hasOnboarded = localStorage.getItem('islami_onboarded_completed');
-
-    if (savedLang && ['id', 'en', 'ms'].includes(savedLang)) {
-      AppState.currentLang = savedLang;
-    }
-
-    if (hasOnboarded === 'true') {
-      const onboardingEl = document.getElementById('onboardingScreen');
-      if (onboardingEl) {
-        onboardingEl.classList.add('hidden');
-      }
-    } else {
-      startGreetingAnimation();
-    }
-
-    // 5. Terapkan bahasa, render semua fitur, jam & countdown
+    // 4. Terapkan bahasa, render semua fitur, jam & countdown
     initDailyPlans();
     applyLanguage(AppState.currentLang);
     renderAllFeatures();
@@ -506,53 +764,9 @@ function applyLanguage(lang) {
   }
 
   // ------------------------------------------------------------------------------
-  // 3. ONBOARDING & LANGUAGE SWITCHER
+  // 3. ONBOARDING & LANGUAGE SWITCHER (Consolidated)
   // ------------------------------------------------------------------------------
-  function startGreetingAnimation() {
-    const greetings = [
-      { text: "Selamat Datang", sub: "Media Islam Ramah yang Mencerahkan" },
-      { text: "Ahlan Wa Sahlan", sub: "أهلاً وسهلاً بكم في إسلامي" },
-      { text: "Welcome", sub: "Enlightening and Friendly Islamic Media" },
-      { text: "Salam Sejahtera", sub: "Kesejukan literasi keislaman Nusantara" }
-    ];
-    let idx = 0;
-    const greetingEl = document.getElementById('onboardingGreeting');
-    const subtitleEl = document.getElementById('onboardingSub');
-
-    setInterval(() => {
-      if (!greetingEl || !subtitleEl) return;
-      idx = (idx + 1) % greetings.length;
-      greetingEl.classList.add('opacity-0', 'translate-y-2');
-      setTimeout(() => {
-        greetingEl.textContent = greetings[idx].text;
-        subtitleEl.textContent = greetings[idx].sub;
-        greetingEl.classList.remove('opacity-0', 'translate-y-2');
-      }, 250);
-    }, 2800);
-  }
-
-  function selectLanguageFromOnboarding(lang) {
-    AppState.currentLang = lang;
-    localStorage.setItem('islami_preferred_lang', lang);
-    localStorage.setItem('islami_onboarded_completed', 'true');
-
-    const onboardingEl = document.getElementById('onboardingScreen');
-    if (onboardingEl) {
-      onboardingEl.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
-      setTimeout(() => {
-        onboardingEl.classList.add('hidden');
-      }, 400);
-    }
-
-    applyLanguage(lang);
-    showToast(lang === 'en' ? 'Language set to English' : (lang === 'ms' ? 'Bahasa ditukar ke Melayu' : 'Bahasa disetel ke Indonesia'));
-  }
-
-  function switchLanguage(lang) {
-    AppState.currentLang = lang;
-    localStorage.setItem('islami_preferred_lang', lang);
-    applyLanguage(lang);
-  }
+  // Onboarding controllers defined at top level for global scope access.
 
   // ------------------------------------------------------------------------------
   // 4. JAM DIGITAL & HITUNG MUNDUR SHALAT REAL TIME
@@ -620,7 +834,16 @@ function applyLanguage(lang) {
         const hrs = Math.floor(targetTotalSeconds / 3600);
         const mins = Math.floor((targetTotalSeconds % 3600) / 60);
         const secs = targetTotalSeconds % 60;
-        timerEl.textContent = `-${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        const formattedCountdown = `-${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        timerEl.textContent = formattedCountdown;
+
+        // Sinkronkan ke header halaman khusus Jadwal Sholat
+        const pPageName = document.getElementById('prayerPageNextName');
+        const pPageClock = document.getElementById('prayerPageNextClock');
+        const pPageCd = document.getElementById('prayerPageCountdown');
+        if (pPageName) pPageName.textContent = targetPrayer.name;
+        if (pPageClock) pPageClock.textContent = `${targetPrayer.time} WIB`;
+        if (pPageCd) pPageCd.textContent = formattedCountdown;
       }
 
       renderPrayerTimesGrid(targetPrayer.id);
@@ -653,7 +876,7 @@ function applyLanguage(lang) {
   // ------------------------------------------------------------------------------
   // 5. TAB NAVIGATION & BACK BUTTON STACK
   // ------------------------------------------------------------------------------
-  const TABS = ['home', 'quran', 'articles', 'calendar', 'settings', 'hadith', 'consultation', 'khutbah', 'doa', 'yasin', 'qibla', 'services', 'funeral', 'bookmarks'];
+  const TABS = ['home', 'quran', 'articles', 'calendar', 'prayer', 'settings', 'hadith', 'consultation', 'khutbah', 'doa', 'doa-catalog', 'yasin', 'tasbih', 'qibla', 'services', 'funeral', 'bookmarks'];
 
   let navigationHistory = ['home'];
 
@@ -710,9 +933,27 @@ function applyLanguage(lang) {
       }
     }
 
+    if (targetTab === 'prayer') {
+      if (typeof renderPrayerPage === 'function') {
+        renderPrayerPage();
+      }
+    }
+
     if (targetTab === 'doa') {
       if (typeof renderDailyPlans === 'function') {
         renderDailyPlans();
+      }
+    }
+
+    if (targetTab === 'doa-catalog') {
+      if (typeof renderDoaCatalog === 'function') {
+        renderDoaCatalog();
+      }
+    }
+
+    if (targetTab === 'yasin') {
+      if (typeof renderYasinTahlilPage === 'function') {
+        renderYasinTahlilPage();
       }
     }
 
@@ -836,11 +1077,11 @@ function applyLanguage(lang) {
 
     // A. Fitur & Layanan Utama
     const mainFeatures = [
-      { title: "Praying Time (Jadwal Sholat)", desc: "Jadwal 5 waktu sholat & pengingat adzan", category: "Layanan", icon: "clock", action: "switchTab('calendar')" },
+      { title: "Praying Time (Jadwal Sholat)", desc: "Jadwal 5 waktu sholat & pengingat adzan", category: "Layanan", icon: "clock", action: "switchTab('prayer')" },
       { title: "Al-Qur'an 30 Juz", desc: "Baca mushaf lengkap & audio murottal", category: "Ibadah", icon: "book-open", action: "switchTab('quran')" },
       { title: "Hadits Nabawi", desc: "Kumpulan hadits shahih Bukhari, Muslim & Syarah", category: "Literasi", icon: "book-marked", action: "switchTab('hadith')" },
-      { title: "Doa Harian & Zikir", desc: "Kumpulan doa harian mustajab & zikir nabawi", category: "Ibadah", icon: "heart-handshake", action: "switchTab('doa')" },
-      { title: "Yasin & Tahlil", desc: "Teks bacaan surat Yasin, tahlil lengkap & doa arwah", category: "Ibadah", icon: "scroll", action: "switchTab('yasin')" },
+      { title: "Kumpulan Doa Harian", desc: "Doa sehari-hari lengkap Arab, Latin & arti", category: "Ibadah", icon: "heart-handshake", action: "switchTab('doa-catalog')" },
+      { title: "Yasin & Tahlil", desc: "Surat Yasin 83 ayat, tahlil lengkap & doa arwah", category: "Ibadah", icon: "scroll", action: "switchTab('yasin')" },
       { title: "Direktori Masjid", desc: "Peta masjid terdekat, ramah & bersejarah", category: "Layanan", icon: "landmark", action: "openMasjidDirectory()" },
       { title: "Makam Ulama & Wali", desc: "Peta ziarah makam wali & habaib Nusantara", category: "Ziarah", icon: "map-pin", action: "openMakamDirectory()" },
       { title: "Cari Ustadz & Khotib", desc: "Layanan pemesanan khotib Jumat & ustadz kajian", category: "Layanan", icon: "mic", action: "switchTab('services')" },
@@ -1010,6 +1251,9 @@ function applyLanguage(lang) {
     renderFuneralServices();
     renderBookmarks();
     renderCalendar();
+    renderPrayerPage();
+    renderDoaCatalog();
+    renderYasinTahlilPage();
     renderSettings();
     initUserProfile();
     initScrollToTop();
@@ -2552,34 +2796,32 @@ function deleteDailyPlan(id) {
       const isHolidayOrEvent = (year === 2026 && month === 10 && (day === 10 || day === 11)) || isSunday;
       const hasEventDot = (year === 2026 && month === 10 && day === 10) || isAyyamulBidh;
 
-      // Styling kotak tanggal
-      let cellClass = "p-1 min-h-[54px] rounded-xl transition cursor-pointer flex flex-col items-center justify-between relative group ";
+      // Styling kotak tanggal (tanpa border individu pada tanggal biasa agar bersih & lapang)
+      let cellClass = "p-1 py-1.5 rounded-xl transition cursor-pointer flex flex-col items-center justify-center relative group ";
       if (isSelected) {
-        cellClass += "bg-[#801818]/15 dark:bg-[#801818]/30 border-2 border-[#801818] shadow-xs ";
+        cellClass += "bg-[#801818]/10 dark:bg-[#801818]/30 border-2 border-[#801818] shadow-xs ";
       } else {
-        cellClass += "border border-stone-200/50 dark:border-stone-800/80 hover:bg-stone-100/80 dark:hover:bg-stone-800/60 bg-white/70 dark:bg-stone-900/60 ";
+        cellClass += "hover:bg-stone-100/80 dark:hover:bg-stone-800/60 ";
       }
 
       // Angka Masehi Color: Merah jika Ahad/Libur
-      let masehiColor = (isSunday || (month === 10 && day === 10)) ? "text-red-600 dark:text-red-400 font-black" : "text-stone-900 dark:text-white font-extrabold";
-      if (isSelected) masehiColor = "text-[#801818] dark:text-amber-400 font-black";
+      let masehiColor = (isSunday || (month === 10 && day === 10)) ? "text-red-600 dark:text-red-400 font-bold" : "text-stone-900 dark:text-white font-bold";
+      if (isSelected) masehiColor = "text-[#801818] dark:text-amber-400 font-bold";
 
       gridHtml += `
         <div onclick="selectCalendarDate(${year}, ${month}, ${day})" class="${cellClass}">
-          <!-- Top Row: Angka Arab Hijriah di Kiri Atas -->
-          <div class="w-full flex items-center justify-start px-0.5">
-            <span class="text-[9.5px] font-arabic font-bold text-stone-400 dark:text-stone-500 leading-none">
+          <!-- Top Row: Angka Arab Hijriah mungil & Masehi utama berdampingan -->
+          <div class="flex items-baseline justify-center gap-0.5 leading-none">
+            <span class="cal-hijri-num text-[11px] font-normal text-stone-400 dark:text-stone-500 leading-none" style="font-family: 'Amiri', 'Scheherazade New', serif; font-size: 11px; line-height: 1;">
               ${hijri.arabicDay}
+            </span>
+            <span class="text-sm ${masehiColor} leading-none">
+              ${day}
             </span>
           </div>
 
-          <!-- Middle: Angka Tanggal Masehi Utama Tebal -->
-          <span class="text-sm ${masehiColor} leading-none my-0.5">
-            ${day}
-          </span>
-
           <!-- Bottom: Pasaran Jawa (Legi, Pahing, Pon, Wage, Kliwon) -->
-          <span class="text-[8.5px] font-semibold text-stone-500 dark:text-stone-400 leading-none">
+          <span class="text-[10px] font-medium text-stone-500 dark:text-stone-400 leading-none mt-0.5">
             ${pasaran}
           </span>
 
@@ -2652,9 +2894,9 @@ function deleteDailyPlan(id) {
       const btn = document.getElementById(`settingLang${l.charAt(0).toUpperCase() + l.slice(1)}`);
       if (!btn) return;
       if (l === lang) {
-        btn.className = 'p-2.5 rounded-xl border border-red-600 bg-red-50 dark:bg-red-950 text-center font-bold text-xs text-[#B91C1C] dark:text-red-300 transition shadow-sm';
+        btn.className = 'p-2 rounded-xl border border-red-600 bg-red-50 dark:bg-red-950 text-center font-bold text-xs text-[#B91C1C] dark:text-red-300 transition shadow-sm flex items-center justify-center gap-1.5';
       } else {
-        btn.className = 'p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-center font-medium text-xs text-slate-700 dark:text-slate-300 transition';
+        btn.className = 'p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-center font-medium text-xs text-slate-700 dark:text-slate-300 transition flex items-center justify-center gap-1.5';
       }
     });
   }
@@ -3280,14 +3522,6 @@ function deleteDailyPlan(id) {
     `;
 
     if (window.lucide) lucide.createIcons();
-  }
-
-  function openOnboardingScreen() {
-    const onboardingEl = document.getElementById('onboardingScreen');
-    if (onboardingEl) {
-      onboardingEl.classList.remove('hidden', 'opacity-0', 'scale-95', 'pointer-events-none');
-      if (typeof startGreetingAnimation === 'function') startGreetingAnimation();
-    }
   }
 
   let tasbihCount = 0;
@@ -3922,4 +4156,438 @@ function deleteDailyPlan(id) {
       if (btnLarge) btnLarge.className = "flex-1 py-1.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-800 font-medium text-xs text-stone-700 dark:text-stone-300 transition";
       if (notify) showToast("Ukuran teks: Standar");
     }
+  }
+
+
+  // ==============================================================================
+  // JADWAL SHOLAT KHUSUS CONTROLLER (MAROON-CREAM-GOLD)
+  // ==============================================================================
+  AppState.prayerSelectedDate = new Date();
+  AppState.prayerLocationLabel = 'Jakarta, Indonesia (WIB)';
+
+  function getPrayerNotifPrefs() {
+    try {
+      const saved = localStorage.getItem('islami_prayer_notifs');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return {
+      imsak: false,
+      fajr: true,
+      sunrise: false,
+      dhuha: false,
+      dhuhr: true,
+      asr: true,
+      maghrib: true,
+      isha: true
+    };
+  }
+
+  function savePrayerNotifPrefs(prefs) {
+    try {
+      localStorage.setItem('islami_prayer_notifs', JSON.stringify(prefs));
+    } catch (e) {}
+  }
+
+  function togglePrayerNotif(prayerId, prayerName) {
+    const prefs = getPrayerNotifPrefs();
+    prefs[prayerId] = !prefs[prayerId];
+    savePrayerNotifPrefs(prefs);
+    renderPrayerPage();
+    showToast(prefs[prayerId]
+      ? `Notifikasi adzan ${prayerName} diaktifkan`
+      : `Pengingat ${prayerName} dinonaktifkan`);
+  }
+
+  function navigatePrayerDate(offsetDays) {
+    const d = new Date(AppState.prayerSelectedDate || new Date());
+    d.setDate(d.getDate() + offsetDays);
+    AppState.prayerSelectedDate = d;
+    renderPrayerPage();
+  }
+
+  function resetPrayerDateToday() {
+    AppState.prayerSelectedDate = new Date();
+    renderPrayerPage();
+    showToast("Menampilkan jadwal sholat hari ini");
+  }
+
+  function updatePrayerLocation() {
+    const locEl = document.getElementById('prayerPageLocation');
+    const heroLocEl = document.getElementById('heroLocationName');
+
+    if (navigator.geolocation) {
+      showToast("Mendeteksi lokasi GPS untuk jadwal sholat...");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(2);
+          const lng = pos.coords.longitude.toFixed(2);
+          const label = `Lokasi GPS (${lat}, ${lng})`;
+          AppState.prayerLocationLabel = label;
+          if (locEl) locEl.textContent = label;
+          if (heroLocEl) heroLocEl.textContent = `GPS (${lat}, ${lng})`;
+          renderPrayerPage();
+          showToast("Lokasi sholat diperbarui berdasarkan GPS Anda");
+        },
+        () => {
+          const city = prompt("Masukkan nama kota Anda (contoh: Yogyakarta, Bandung, Surabaya):", "Jakarta, Indonesia");
+          if (city && city.trim()) {
+            AppState.prayerLocationLabel = city.trim();
+            if (locEl) locEl.textContent = AppState.prayerLocationLabel;
+            if (heroLocEl) heroLocEl.textContent = AppState.prayerLocationLabel;
+            renderPrayerPage();
+            showToast(`Lokasi sholat diatur ke ${AppState.prayerLocationLabel}`);
+          }
+        },
+        { timeout: 6000 }
+      );
+    } else {
+      const city = prompt("Masukkan nama kota Anda:", "Jakarta, Indonesia");
+      if (city && city.trim()) {
+        AppState.prayerLocationLabel = city.trim();
+        if (locEl) locEl.textContent = AppState.prayerLocationLabel;
+        if (heroLocEl) heroLocEl.textContent = AppState.prayerLocationLabel;
+        renderPrayerPage();
+      }
+    }
+  }
+
+  function shiftTimeString(hhmm, offsetMinutes) {
+    const [h, m] = hhmm.split(':').map(Number);
+    const total = ((h * 60 + m + offsetMinutes) % 1440 + 1440) % 1440;
+    const nh = String(Math.floor(total / 60)).padStart(2, '0');
+    const nm = String(total % 60).padStart(2, '0');
+    return `${nh}:${nm}`;
+  }
+
+  function renderPrayerPage() {
+    const container = document.getElementById('prayerPageScheduleList');
+    if (!container) return;
+
+    const d = AppState.prayerSelectedDate || new Date();
+    const masehiEl = document.getElementById('prayerPageMasehiDate');
+    const hijriEl = document.getElementById('prayerPageHijriDate');
+    const locEl = document.getElementById('prayerPageLocation');
+
+    if (locEl) locEl.textContent = AppState.prayerLocationLabel || 'Jakarta, Indonesia (WIB)';
+
+    if (masehiEl) {
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const days = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      masehiEl.textContent = `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    if (hijriEl) {
+      try {
+        const formattedHijri = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(d);
+        hijriEl.textContent = formattedHijri.includes('H') ? formattedHijri : `${formattedHijri} H`;
+      } catch (e) {
+        if (typeof getHijriDetails === 'function') {
+          const hd = getHijriDetails(d);
+          hijriEl.textContent = `${hd.day} ${hd.month} ${hd.year} H`;
+        }
+      }
+    }
+
+    // Sedikit variasi menit realistis berdasarkan tanggal
+    const dayDrift = ((d.getDate() % 5) - 2);
+    const fullTimes = [
+      { id: 'imsak', name: 'Imsak', arabic: 'الإمساك', time: shiftTimeString('04:04', dayDrift), icon: 'moon-star' },
+      { id: 'fajr', name: 'Subuh', arabic: 'الفجر', time: shiftTimeString('04:14', dayDrift), icon: 'sunrise' },
+      { id: 'sunrise', name: 'Terbit', arabic: 'الشروق', time: shiftTimeString('05:32', dayDrift), icon: 'sun' },
+      { id: 'dhuha', name: 'Dhuha', arabic: 'الضحى', time: shiftTimeString('06:00', dayDrift), icon: 'sun-medium' },
+      { id: 'dhuhr', name: 'Dzuhur', arabic: 'الظهر', time: shiftTimeString('11:46', dayDrift), icon: 'sun' },
+      { id: 'asr', name: 'Ashar', arabic: 'العصر', time: shiftTimeString('15:05', dayDrift), icon: 'cloud-sun' },
+      { id: 'maghrib', name: 'Maghrib', arabic: 'المغرب', time: shiftTimeString('17:58', dayDrift), icon: 'sunset' },
+      { id: 'isha', name: 'Isya', arabic: 'العشاء', time: shiftTimeString('19:10', dayDrift), icon: 'moon' }
+    ];
+
+    // Tentukan sholat berikutnya saat ini
+    const now = new Date();
+    const isSameDay = now.toDateString() === d.toDateString();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    let nextId = null;
+    if (isSameDay) {
+      for (const item of fullTimes) {
+        if (item.id === 'imsak' || item.id === 'sunrise' || item.id === 'dhuha') continue;
+        const [ih, im] = item.time.split(':').map(Number);
+        if (ih * 60 + im > nowMin) {
+          nextId = item.id;
+          break;
+        }
+      }
+      if (!nextId) nextId = 'fajr';
+    }
+
+    const notifs = getPrayerNotifPrefs();
+
+    container.innerHTML = fullTimes.map(p => {
+      const isNext = p.id === nextId;
+      const isNotifOn = !!notifs[p.id];
+      return `
+        <div class="p-3.5 rounded-2xl transition flex items-center justify-between gap-3 ${
+          isNext
+            ? 'bg-[#FDF4E7] dark:bg-[#801818]/25 border-2 border-[#801818] shadow-sm'
+            : 'bg-[#FDF8EE] dark:bg-stone-900 border border-amber-200/60 dark:border-stone-800 shadow-2xs'
+        }">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+              isNext
+                ? 'bg-[#801818] text-amber-300 shadow-xs'
+                : 'bg-white dark:bg-stone-800 text-[#801818] dark:text-amber-400 border border-amber-200/60 dark:border-stone-700'
+            }">
+              <i data-lucide="${p.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h4 class="text-xs font-black text-stone-900 dark:text-white">${p.name}</h4>
+                <span class="text-[11px] text-stone-400 dark:text-stone-500 font-normal" style="font-family: 'Amiri', serif;">${p.arabic}</span>
+                ${isNext ? '<span class="text-[8.5px] font-black uppercase px-1.5 py-0.5 rounded-full bg-[#801818] text-amber-300">Berikutnya</span>' : ''}
+              </div>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">${isNotifOn ? 'Pengingat suara adzan aktif' : 'Pengingat senyap'}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="text-sm font-mono font-black ${isNext ? 'text-[#801818] dark:text-amber-300' : 'text-stone-900 dark:text-white'}">${p.time}</span>
+            <button onclick="togglePrayerNotif('${p.id}', '${p.name}')"
+              class="w-8 h-8 rounded-full flex items-center justify-center transition active:scale-90 ${
+                isNotifOn
+                  ? 'bg-[#801818] text-amber-300 shadow-xs'
+                  : 'bg-white dark:bg-stone-800 text-stone-400 border border-stone-200 dark:border-stone-700 hover:text-[#801818]'
+              }"
+              title="${isNotifOn ? 'Matikan Pengingat' : 'Aktifkan Pengingat'}">
+              <i data-lucide="${isNotifOn ? 'bell' : 'bell-off'}" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+
+  // ==============================================================================
+  // KATALOG KUMPULAN DOA HARIAN CONTROLLER (TERPISAH DARI AMALAN SEHARIAN)
+  // ==============================================================================
+  AppState.doaCatalogCategory = 'all';
+
+  function filterDoaCatalogByCategory(cat) {
+    AppState.doaCatalogCategory = cat;
+    ['all', 'bangun-tidur', 'makan-minum', 'rumah-masjid', 'perjalanan', 'kebaikan'].forEach(c => {
+      const btn = document.getElementById(`btnDoaCat-${c}`);
+      if (btn) {
+        if (c === cat) {
+          btn.className = "px-3 py-1.5 rounded-full text-xs font-bold bg-[#801818] text-white transition shadow-2xs shrink-0 whitespace-nowrap";
+        } else {
+          btn.className = "px-3 py-1.5 rounded-full text-xs font-bold bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 transition shrink-0 whitespace-nowrap";
+        }
+      }
+    });
+    const kw = document.getElementById('doaCatalogSearchInput')?.value || '';
+    renderDoaCatalog(kw);
+  }
+
+  function shareDoaCatalogItem(id) {
+    if (!window.IslamiMockData || !window.IslamiMockData.dailyDuasCatalog) return;
+    const item = window.IslamiMockData.dailyDuasCatalog.find(d => d.id === id);
+    if (!item) return;
+    const lang = AppState.currentLang || 'id';
+    const title = item.title[lang] || item.title.id;
+    const trans = item.translation[lang] || item.translation.id;
+    const text = `${title}\n\n${item.arabic}\n${item.latin}\n\nArtinya: ${trans}\n\n— Islami.co`;
+
+    if (navigator.share) {
+      navigator.share({ title, text }).catch(() => copyToClipboard(text));
+    } else {
+      copyToClipboard(text);
+    }
+  }
+
+  function renderDoaCatalog(keyword = '') {
+    const container = document.getElementById('doaCatalogListContainer');
+    if (!container || !window.IslamiMockData || !window.IslamiMockData.dailyDuasCatalog) return;
+
+    const lang = AppState.currentLang || 'id';
+    const cat = AppState.doaCatalogCategory || 'all';
+    const q = (keyword || '').trim().toLowerCase();
+
+    const list = window.IslamiMockData.dailyDuasCatalog.filter(d => {
+      const matchCat = cat === 'all' || d.category === cat;
+      const title = (d.title[lang] || d.title.id).toLowerCase();
+      const trans = (d.translation[lang] || d.translation.id).toLowerCase();
+      const catLabel = (d.categoryLabel[lang] || d.categoryLabel.id).toLowerCase();
+      const matchQuery = !q || title.includes(q) || trans.includes(q) || d.latin.toLowerCase().includes(q) || catLabel.includes(q);
+      return matchCat && matchQuery;
+    });
+
+    if (list.length === 0) {
+      container.innerHTML = `
+        <div class="p-8 text-center text-stone-400 bg-white dark:bg-stone-900 rounded-2xl border border-stone-200/70 dark:border-stone-800">
+          <p class="text-xs font-semibold">Doa tidak ditemukan. Coba kata kunci lain.</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = list.map(d => {
+      const title = d.title[lang] || d.title.id;
+      const trans = d.translation[lang] || d.translation.id;
+      const catLabel = d.categoryLabel[lang] || d.categoryLabel.id;
+      const copyPayload = `${title}\n\n${d.arabic}\n${d.latin}\nArtinya: ${trans}`.replace(/'/g, "\\'").replace(/\n/g, "\\n");
+      return `
+        <div class="card-islami p-4 bg-white dark:bg-stone-900 border border-stone-200/70 dark:border-stone-800 rounded-2xl space-y-2.5 shadow-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-[#FDF4E7] dark:bg-red-950/60 text-[#801818] dark:text-amber-300 border border-[#801818]/15 mb-1">
+                ${catLabel}
+              </span>
+              <h4 class="text-xs sm:text-sm font-black text-stone-900 dark:text-white leading-snug">${title}</h4>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="copyToClipboard('${copyPayload}')"
+                class="p-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-500 hover:text-[#801818] dark:hover:text-amber-300 transition" title="Salin Doa">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="shareDoaCatalogItem('${d.id}')"
+                class="p-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-500 hover:text-[#801818] dark:hover:text-amber-300 transition" title="Bagikan Doa">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <p class="font-arabic text-right text-stone-900 dark:text-stone-100 leading-[2.2] font-bold pt-1 select-all">
+            ${d.arabic}
+          </p>
+
+          <p class="doa-latin text-xs italic font-medium text-[#801818] dark:text-amber-400 leading-relaxed">
+            ${d.latin}
+          </p>
+
+          <p class="doa-translation verse-text text-xs text-stone-600 dark:text-stone-300 leading-relaxed pt-1.5 border-t border-stone-100 dark:border-stone-800">
+            <strong class="text-[#801818] dark:text-amber-400">Artinya:</strong> ${trans}
+          </p>
+        </div>
+      `;
+    }).join('');
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+
+  // ==============================================================================
+  // YASIN (83 AYAT) & TAHLIL ARWAH LENGKAP CONTROLLER
+  // ==============================================================================
+  AppState.yasinActiveTab = 'yasin';
+
+  function syncYasinToQuranData() {
+    if (window.quranData && window.quranData.verses && window.IslamiYasinTahlilData && Array.isArray(window.IslamiYasinTahlilData.yasin)) {
+      window.quranData.verses[36] = window.IslamiYasinTahlilData.yasin;
+    }
+  }
+
+  function switchYasinTahlilTab(tab) {
+    AppState.yasinActiveTab = tab;
+    const btnYasin = document.getElementById('tabYasinBtn');
+    const btnTahlil = document.getElementById('tabTahlilBtn');
+    const contentYasin = document.getElementById('yasinTabContent');
+    const contentTahlil = document.getElementById('tahlilTabContent');
+
+    if (tab === 'yasin') {
+      if (btnYasin) btnYasin.className = "flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-[#801818] text-white shadow-sm transition flex items-center justify-center gap-1.5";
+      if (btnTahlil) btnTahlil.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white transition flex items-center justify-center gap-1.5";
+      if (contentYasin) contentYasin.classList.remove('hidden');
+      if (contentTahlil) contentTahlil.classList.add('hidden');
+    } else {
+      if (btnTahlil) btnTahlil.className = "flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-[#801818] text-white shadow-sm transition flex items-center justify-center gap-1.5";
+      if (btnYasin) btnYasin.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white transition flex items-center justify-center gap-1.5";
+      if (contentTahlil) contentTahlil.classList.remove('hidden');
+      if (contentYasin) contentYasin.classList.add('hidden');
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function renderYasinTahlilPage() {
+    syncYasinToQuranData();
+    renderYasinSurah();
+    renderTahlilSequence();
+  }
+
+  function renderYasinSurah() {
+    const container = document.getElementById('yasinVersesList');
+    if (!container || !window.IslamiYasinTahlilData) return;
+
+    const ayahs = window.IslamiYasinTahlilData.yasin || [];
+    container.innerHTML = ayahs.map(v => `
+      <div class="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 space-y-2.5 shadow-2xs">
+        <div class="flex items-center justify-between pb-1.5 border-b border-stone-100 dark:border-stone-800">
+          <span class="w-7 h-7 rounded-lg bg-[#FDF4E7] dark:bg-red-950/60 text-[#801818] dark:text-amber-300 font-mono text-xs font-black flex items-center justify-center border border-[#801818]/20">
+            ${v.number}
+          </span>
+          <div class="flex items-center gap-1">
+            <button onclick="playVerseAudio(36, ${v.number})" class="p-1.5 rounded-lg text-stone-400 hover:text-[#801818] transition" title="Putar Audio Ayat">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+            </button>
+            <button onclick="copyToClipboard('${v.arabic.replace(/'/g, "\\'")} (QS. Yasin: ${v.number})')" class="p-1.5 rounded-lg text-stone-400 hover:text-[#801818] transition" title="Salin Ayat">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <p class="font-arabic quran-arabic text-right text-stone-900 dark:text-stone-100 leading-[2.2] font-bold pt-1 select-all">
+          ${v.arabic}
+        </p>
+
+        <p class="quran-latin text-xs text-[#801818] dark:text-amber-400 font-medium italic leading-relaxed">
+          ${v.latin}
+        </p>
+
+        <p class="quran-translation verse-text text-xs text-stone-600 dark:text-stone-300 leading-relaxed pt-1.5 border-t border-stone-100 dark:border-stone-800">
+          ${v.translation}
+        </p>
+      </div>
+    `).join('');
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function renderTahlilSequence() {
+    const container = document.getElementById('tahlilSequenceList');
+    if (!container || !window.IslamiYasinTahlilData) return;
+
+    const list = window.IslamiYasinTahlilData.tahlil || [];
+    container.innerHTML = list.map(item => `
+      <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 space-y-2.5 shadow-xs">
+        <div class="flex items-start justify-between gap-2 pb-1.5 border-b border-stone-100 dark:border-stone-800">
+          <div>
+            <h4 class="text-xs font-black text-stone-900 dark:text-white leading-snug">${item.title}</h4>
+            <p class="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">${item.subtitle}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#FDF4E7] dark:bg-red-950/60 text-[#801818] dark:text-amber-300 border border-[#801818]/20 font-mono">${item.repeat}</span>
+            <button onclick="copyToClipboard('${item.arabic.replace(/'/g, "\\'")}')" class="p-1 rounded-lg text-stone-400 hover:text-[#801818] transition" title="Salin Bacaan">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <p class="font-arabic quran-arabic text-right text-stone-900 dark:text-stone-100 leading-[2.2] font-bold pt-1 select-all">
+          ${item.arabic}
+        </p>
+
+        <p class="quran-latin text-xs text-[#801818] dark:text-amber-400 font-medium italic leading-relaxed">
+          ${item.latin}
+        </p>
+
+        <p class="quran-translation verse-text text-xs text-stone-600 dark:text-stone-300 leading-relaxed pt-1.5 border-t border-stone-100 dark:border-stone-800">
+          <strong class="text-[#801818] dark:text-amber-400">Artinya:</strong> ${item.translation}
+        </p>
+      </div>
+    `).join('');
+
+    if (window.lucide) lucide.createIcons();
   }
